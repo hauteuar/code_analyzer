@@ -1,0 +1,4 @@
+fastapi
+uvicorn
+sqlalchemy
+antlr4-python3-runtime

@@ -1,0 +1,1580 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Enhanced Code Analyzer - Powered by Opulence</title>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Inter', 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #f8fafc 0%, #e2e8f0 100%);
+            color: #1e293b;
+            height: 100vh;
+            overflow: hidden;
+        }
+
+        /* Header */
+        .header {
+            background: linear-gradient(135deg, #2563eb 0%, #1d4ed8 100%);
+            color: white;
+            padding: 12px 20px;
+            box-shadow: 0 4px 12px rgba(37, 99, 235, 0.2);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .header h1 {
+            font-size: 20px;
+            font-weight: 700;
+            margin: 0;
+        }
+
+        .metrics-bar {
+            display: flex;
+            gap: 20px;
+            font-size: 13px;
+        }
+
+        .metric {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            background: rgba(255, 255, 255, 0.15);
+            padding: 4px 12px;
+            border-radius: 20px;
+            backdrop-filter: blur(10px);
+        }
+
+        /* Main Layout */
+        .main-container {
+            display: flex;
+            height: calc(100vh - 60px);
+        }
+
+        /* Left Panel */
+        .left-panel {
+            width: 320px;
+            background: white;
+            border-right: 1px solid #e2e8f0;
+            box-shadow: 2px 0 8px rgba(0, 0, 0, 0.08);
+            transition: all 0.3s ease;
+            overflow-y: auto;
+        }
+
+        .left-panel.collapsed {
+            width: 60px;
+        }
+
+        .panel-header {
+            padding: 16px;
+            border-bottom: 1px solid #e2e8f0;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            background: linear-gradient(135deg, #f8fafc 0%, #f1f5f9 100%);
+        }
+
+        .panel-title {
+            font-size: 14px;
+            font-weight: 600;
+            color: #475569;
+        }
+
+        .collapse-btn {
+            background: none;
+            border: none;
+            color: #64748b;
+            cursor: pointer;
+            padding: 4px;
+            border-radius: 4px;
+            transition: all 0.2s;
+        }
+
+        .collapse-btn:hover {
+            background: #e2e8f0;
+            color: #2563eb;
+        }
+
+        .panel-content {
+            padding: 16px;
+        }
+
+        .left-panel.collapsed .panel-content {
+            display: none;
+        }
+
+        /* LLM Setup Section */
+        .llm-setup {
+            background: #f8fafc;
+            border: 1px solid #e2e8f0;
+            border-radius: 8px;
+            padding: 16px;
+            margin-bottom: 20px;
+        }
+
+        .section-title {
+            font-size: 13px;
+            font-weight: 600;
+            color: #374151;
+            margin-bottom: 12px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .form-group {
+            margin-bottom: 12px;
+        }
+
+        .form-label {
+            font-size: 12px;
+            color: #6b7280;
+            margin-bottom: 4px;
+            display: block;
+        }
+
+        .form-input {
+            width: 100%;
+            padding: 8px 12px;
+            border: 1px solid #d1d5db;
+            border-radius: 6px;
+            font-size: 13px;
+            transition: border-color 0.2s;
+        }
+
+        .form-input:focus {
+            outline: none;
+            border-color: #2563eb;
+            box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.1);
+        }
+
+        .btn {
+            padding: 8px 16px;
+            border: none;
+            border-radius: 6px;
+            font-size: 12px;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.2s;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, #2563eb 0%, #1d4ed8 100%);
+            color: white;
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-1px);
+            box-shadow: 0 4px 12px rgba(37, 99, 235, 0.3);
+        }
+
+        .btn-success {
+            background: linear-gradient(135deg, #10b981 0%, #059669 100%);
+            color: white;
+        }
+
+        .btn-warning {
+            background: linear-gradient(135deg, #f59e0b 0%, #d97706 100%);
+            color: white;
+        }
+
+        .btn-danger {
+            background: linear-gradient(135deg, #ef4444 0%, #dc2626 100%);
+            color: white;
+        }
+
+        /* File Upload */
+        .upload-area {
+            border: 2px dashed #cbd5e1;
+            border-radius: 8px;
+            padding: 24px;
+            text-align: center;
+            background: #f8fafc;
+            margin-bottom: 20px;
+            transition: all 0.3s;
+            cursor: pointer;
+        }
+
+        .upload-area:hover {
+            border-color: #2563eb;
+            background: #eff6ff;
+        }
+
+        .upload-area.dragover {
+            border-color: #2563eb;
+            background: #dbeafe;
+            transform: scale(1.02);
+        }
+
+        /* Component Cards */
+        .component-card {
+            background: white;
+            border: 1px solid #e2e8f0;
+            border-radius: 8px;
+            padding: 14px;
+            margin-bottom: 12px;
+            transition: all 0.2s;
+            cursor: pointer;
+        }
+
+        .component-card:hover {
+            border-color: #2563eb;
+            box-shadow: 0 4px 12px rgba(37, 99, 235, 0.1);
+            transform: translateY(-1px);
+        }
+
+        .component-header {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin-bottom: 8px;
+        }
+
+        .component-icon {
+            font-size: 16px;
+            width: 24px;
+            text-align: center;
+        }
+
+        .component-name {
+            font-size: 13px;
+            font-weight: 600;
+            color: #374151;
+            flex: 1;
+        }
+
+        .component-purpose {
+            font-size: 12px;
+            color: #6b7280;
+            margin-bottom: 8px;
+            line-height: 1.4;
+        }
+
+        .component-status {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .status-badge {
+            padding: 2px 8px;
+            border-radius: 12px;
+            font-size: 11px;
+            font-weight: 500;
+        }
+
+        .status-analyzed {
+            background: #dcfce7;
+            color: #166534;
+        }
+
+        .status-pending {
+            background: #fef3c7;
+            color: #92400e;
+        }
+
+        .status-error {
+            background: #fecaca;
+            color: #991b1b;
+        }
+
+        /* Center Content */
+        .center-content {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            background: white;
+        }
+
+        .tab-nav {
+            display: flex;
+            background: #f8fafc;
+            border-bottom: 1px solid #e2e8f0;
+        }
+
+        .tab-btn {
+            padding: 12px 20px;
+            border: none;
+            background: none;
+            cursor: pointer;
+            font-size: 13px;
+            font-weight: 500;
+            color: #6b7280;
+            transition: all 0.2s;
+            position: relative;
+        }
+
+        .tab-btn.active {
+            color: #2563eb;
+            background: white;
+        }
+
+        .tab-btn.active::after {
+            content: '';
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            height: 2px;
+            background: #2563eb;
+        }
+
+        .tab-content {
+            flex: 1;
+            padding: 20px;
+            overflow-y: auto;
+        }
+
+        .tab-pane {
+            display: none;
+        }
+
+        .tab-pane.active {
+            display: block;
+        }
+
+        /* Dashboard Cards */
+        .dashboard-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 20px;
+            margin-bottom: 24px;
+        }
+
+        .dashboard-card {
+            background: white;
+            border: 1px solid #e2e8f0;
+            border-radius: 10px;
+            padding: 20px;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.06);
+            transition: all 0.2s;
+        }
+
+        .dashboard-card:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 24px rgba(0, 0, 0, 0.12);
+        }
+
+        .card-header {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            margin-bottom: 16px;
+        }
+
+        .card-icon {
+            width: 40px;
+            height: 40px;
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 18px;
+            color: white;
+        }
+
+        .card-title {
+            font-size: 14px;
+            font-weight: 600;
+            color: #374151;
+        }
+
+        .card-metric {
+            font-size: 28px;
+            font-weight: 700;
+            color: #1f2937;
+            margin-bottom: 8px;
+        }
+
+        .card-description {
+            font-size: 12px;
+            color: #6b7280;
+        }
+
+        /* Right Panel */
+        .right-panel {
+            width: 350px;
+            background: white;
+            border-left: 1px solid #e2e8f0;
+            box-shadow: -2px 0 8px rgba(0, 0, 0, 0.08);
+            transition: all 0.3s ease;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .right-panel.collapsed {
+            width: 60px;
+        }
+
+        /* Chat Interface */
+        .chat-container {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            height: 100%;
+        }
+
+        .chat-header {
+            padding: 16px;
+            border-bottom: 1px solid #e2e8f0;
+            background: linear-gradient(135deg, #f8fafc 0%, #f1f5f9 100%);
+        }
+
+        .context-selector {
+            width: 100%;
+            padding: 8px 12px;
+            border: 1px solid #d1d5db;
+            border-radius: 6px;
+            font-size: 12px;
+            margin-bottom: 12px;
+        }
+
+        .suggestion-chips {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 6px;
+        }
+
+        .chip {
+            background: #eff6ff;
+            color: #1d4ed8;
+            padding: 4px 10px;
+            border-radius: 16px;
+            font-size: 11px;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .chip:hover {
+            background: #dbeafe;
+        }
+
+        .chat-messages {
+            flex: 1;
+            padding: 16px;
+            overflow-y: auto;
+            background: #fafafa;
+        }
+
+        .message {
+            margin-bottom: 16px;
+            display: flex;
+            gap: 12px;
+        }
+
+        .message-content {
+            max-width: 80%;
+            padding: 12px 16px;
+            border-radius: 16px;
+            font-size: 13px;
+            line-height: 1.5;
+        }
+
+        .message-user .message-content {
+            background: linear-gradient(135deg, #2563eb 0%, #1d4ed8 100%);
+            color: white;
+            margin-left: auto;
+        }
+
+        .message-assistant .message-content {
+            background: white;
+            border: 1px solid #e2e8f0;
+            color: #374151;
+        }
+
+        .chat-input-container {
+            padding: 16px;
+            border-top: 1px solid #e2e8f0;
+            display: flex;
+            gap: 8px;
+        }
+
+        .chat-input {
+            flex: 1;
+            padding: 10px 14px;
+            border: 1px solid #d1d5db;
+            border-radius: 20px;
+            font-size: 13px;
+            outline: none;
+        }
+
+        .chat-input:focus {
+            border-color: #2563eb;
+        }
+
+        .send-btn {
+            width: 36px;
+            height: 36px;
+            border-radius: 50%;
+            border: none;
+            background: linear-gradient(135deg, #2563eb 0%, #1d4ed8 100%);
+            color: white;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.2s;
+        }
+
+        .send-btn:hover {
+            transform: scale(1.05);
+        }
+
+        /* Responsive Design */
+        @media (max-width: 768px) {
+            .left-panel {
+                width: 280px;
+            }
+            
+            .right-panel {
+                width: 300px;
+            }
+            
+            .main-container {
+                flex-direction: column;
+            }
+            
+            .metrics-bar {
+                flex-direction: column;
+                gap: 8px;
+            }
+        }
+
+        /* Loading Animation */
+        .loading {
+            display: inline-block;
+            width: 16px;
+            height: 16px;
+            border: 2px solid #e2e8f0;
+            border-radius: 50%;
+            border-top-color: #2563eb;
+            animation: spin 1s linear infinite;
+        }
+
+        @keyframes spin {
+            to {
+                transform: rotate(360deg);
+            }
+        }
+
+        /* Hide content when panels are collapsed */
+        .left-panel.collapsed .panel-content,
+        .right-panel.collapsed .chat-container {
+            display: none;
+        }
+
+        /* Progress Bar */
+        .progress-bar {
+            width: 100%;
+            height: 4px;
+            background: #e2e8f0;
+            border-radius: 2px;
+            overflow: hidden;
+            margin: 8px 0;
+        }
+
+        .progress-fill {
+            height: 100%;
+            background: linear-gradient(90deg, #2563eb 0%, #1d4ed8 100%);
+            transition: width 0.3s ease;
+        }
+    </style>
+</head>
+<body>
+    <!-- Header -->
+    <div class="header">
+        <h1><i class="fas fa-code"></i> Enhanced Code Analyzer - Powered by Opulence</h1>
+        <div class="metrics-bar">
+            <div class="metric">
+                <i class="fas fa-cube"></i>
+                <span id="components-count">0 Components</span>
+            </div>
+            <div class="metric">
+                <i class="fas fa-file-code"></i>
+                <span id="programs-count">0 Programs</span>
+            </div>
+            <div class="metric">
+                <i class="fas fa-book"></i>
+                <span id="copybooks-count">0 Copybooks</span>
+            </div>
+            <div class="metric">
+                <i class="fas fa-database"></i>
+                <span id="fields-count">0 Fields</span>
+            </div>
+            <div class="metric">
+                <i class="fas fa-code-branch"></i>
+                <span id="lines-count">0 Lines</span>
+            </div>
+            <div class="metric">
+                <i class="fas fa-hdd"></i>
+                <span id="file-size">0 MB</span>
+            </div>
+        </div>
+    </div>
+
+    <div class="main-container">
+        <!-- Left Panel -->
+        <div class="left-panel" id="leftPanel">
+            <div class="panel-header">
+                <div class="panel-title">Component Dashboard</div>
+                <button class="collapse-btn" id="leftCollapseBtn">
+                    <i class="fas fa-chevron-left"></i>
+                </button>
+            </div>
+            
+            <div class="panel-content">
+                <!-- LLM Server Setup -->
+                <div class="llm-setup">
+                    <div class="section-title">
+                        <i class="fas fa-server"></i>
+                        LLM Server Setup
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">API Endpoint</label>
+                        <input type="text" class="form-input" id="llm-endpoint" 
+                               placeholder="http://localhost:8000/v1/completions" value="http://localhost:8000/v1/completions">
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Max Tokens</label>
+                        <input type="number" class="form-input" id="max-tokens" value="4096">
+                    </div>
+                    <button class="btn btn-primary" id="test-connection">
+                        <i class="fas fa-plug"></i> Test Connection
+                    </button>
+                    <div id="connection-status" style="margin-top: 8px; font-size: 12px;"></div>
+                </div>
+
+                <!-- File Upload -->
+                <div class="upload-area" id="uploadArea">
+                    <i class="fas fa-cloud-upload-alt" style="font-size: 32px; color: #cbd5e1; margin-bottom: 12px;"></i>
+                    <div style="font-size: 14px; font-weight: 500; color: #374151; margin-bottom: 4px;">
+                        Drop files here or click to upload
+                    </div>
+                    <div style="font-size: 12px; color: #6b7280;">
+                        Supports .cbl, .cpy, .jcl, .xml files
+                    </div>
+                    <input type="file" id="fileInput" multiple accept=".cbl,.cpy,.jcl,.xml" style="display: none;">
+                </div>
+
+                <!-- Upload Progress -->
+                <div id="uploadProgress" style="display: none; margin-bottom: 16px;">
+                    <div style="font-size: 12px; color: #374151; margin-bottom: 4px;">Processing files...</div>
+                    <div class="progress-bar">
+                        <div class="progress-fill" id="progressFill" style="width: 0%;"></div>
+                    </div>
+                </div>
+
+                <!-- Discovered Components -->
+                <div class="section-title">
+                    <i class="fas fa-search"></i>
+                    Discovered Components
+                </div>
+                <div id="components-list">
+                    <!-- Components will be dynamically added here -->
+                </div>
+
+                <!-- Database Management -->
+                <div class="section-title" style="margin-top: 20px;">
+                    <i class="fas fa-save"></i>
+                    Database Management
+                </div>
+                <div style="display: flex; gap: 8px; margin-bottom: 12px;">
+                    <button class="btn btn-success" id="save-data">
+                        <i class="fas fa-save"></i> Save
+                    </button>
+                    <button class="btn btn-primary" id="load-data">
+                        <i class="fas fa-folder-open"></i> Load
+                    </button>
+                </div>
+                <div id="auto-save-status" style="font-size: 11px; color: #6b7280;"></div>
+
+                <!-- Quick Actions -->
+                <div class="section-title" style="margin-top: 20px;">
+                    <i class="fas fa-bolt"></i>
+                    Quick Actions
+                </div>
+                <div style="display: flex; flex-direction: column; gap: 8px;">
+                    <button class="btn btn-primary" id="export-json">
+                        <i class="fas fa-download"></i> Export JSON
+                    </button>
+                    <button class="btn btn-primary" id="export-md">
+                        <i class="fas fa-file-alt"></i> Export Markdown
+                    </button>
+                    <button class="btn btn-danger" id="clear-data">
+                        <i class="fas fa-trash"></i> Clear Data
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Center Content -->
+        <div class="center-content">
+            <div class="tab-nav">
+                <button class="tab-btn active" data-tab="dashboard">
+                    <i class="fas fa-tachometer-alt"></i> Dashboard
+                </button>
+                <button class="tab-btn" data-tab="components">
+                    <i class="fas fa-cubes"></i> Components Library
+                </button>
+                <button class="tab-btn" data-tab="dependencies">
+                    <i class="fas fa-project-diagram"></i> Dependencies Flow
+                </button>
+                <button class="tab-btn" data-tab="fields">
+                    <i class="fas fa-table"></i> Field Matrix
+                </button>
+            </div>
+
+            <div class="tab-content">
+                <!-- Dashboard Tab -->
+                <div class="tab-pane active" id="dashboard">
+                    <div class="dashboard-grid">
+                        <div class="dashboard-card">
+                            <div class="card-header">
+                                <div class="card-icon" style="background: linear-gradient(135deg, #2563eb 0%, #1d4ed8 100%);">
+                                    <i class="fas fa-cubes"></i>
+                                </div>
+                                <div>
+                                    <div class="card-title">Total Components</div>
+                                    <div class="card-metric" id="total-components">0</div>
+                                </div>
+                            </div>
+                            <div class="card-description">Programs, copybooks, and procedures discovered</div>
+                        </div>
+
+                        <div class="dashboard-card">
+                            <div class="card-header">
+                                <div class="card-icon" style="background: linear-gradient(135deg, #10b981 0%, #059669 100%);">
+                                    <i class="fas fa-check-circle"></i>
+                                </div>
+                                <div>
+                                    <div class="card-title">Analyzed</div>
+                                    <div class="card-metric" id="analyzed-components">0</div>
+                                </div>
+                            </div>
+                            <div class="card-description">Successfully parsed and analyzed</div>
+                        </div>
+
+                        <div class="dashboard-card">
+                            <div class="card-header">
+                                <div class="card-icon" style="background: linear-gradient(135deg, #f59e0b 0%, #d97706 100%);">
+                                    <i class="fas fa-link"></i>
+                                </div>
+                                <div>
+                                    <div class="card-title">Dependencies</div>
+                                    <div class="card-metric" id="total-dependencies">0</div>
+                                </div>
+                            </div>
+                            <div class="card-description">Cross-component references found</div>
+                        </div>
+
+                        <div class="dashboard-card">
+                            <div class="card-header">
+                                <div class="card-icon" style="background: linear-gradient(135deg, #ef4444 0%, #dc2626 100%);">
+                                    <i class="fas fa-exclamation-triangle"></i>
+                                </div>
+                                <div>
+                                    <div class="card-title">Issues</div>
+                                    <div class="card-metric" id="total-issues">0</div>
+                                </div>
+                            </div>
+                            <div class="card-description">Missing dependencies and errors</div>
+                        </div>
+                    </div>
+
+                    <div id="analysis-summary" style="background: white; border: 1px solid #e2e8f0; border-radius: 10px; padding: 20px;">
+                        <h3 style="font-size: 16px; font-weight: 600; margin-bottom: 16px; color: #374151;">
+                            <i class="fas fa-chart-line"></i> Analysis Summary
+                        </h3>
+                        <div id="summary-content" style="color: #6b7280; font-size: 13px;">
+                            Upload files to begin analysis...
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Components Library Tab -->
+                <div class="tab-pane" id="components">
+                    <div style="margin-bottom: 16px; display: flex; gap: 12px;">
+                        <input type="text" id="component-search" class="form-input" 
+                               placeholder="Search components..." style="flex: 1;">
+                        <select class="form-input" id="component-filter" style="width: 150px;">
+                            <option value="">All Types</option>
+                            <option value="program">Programs</option>
+                            <option value="copybook">Copybooks</option>
+                            <option value="procedure">Procedures</option>
+                            <option value="jcl">JCL</option>
+                        </select>
+                    </div>
+                    <div id="components-tree">
+                        <!-- Component tree will be populated here -->
+                    </div>
+                </div>
+
+                <!-- Dependencies Flow Tab -->
+                <div class="tab-pane" id="dependencies">
+                    <div id="dependency-flow">
+                        <!-- Dependency visualization will be rendered here -->
+                    </div>
+                </div>
+
+                <!-- Field Matrix Tab -->
+                <div class="tab-pane" id="fields">
+                    <div id="field-matrix">
+                        <!-- Field analysis table will be populated here -->
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Right Panel -->
+        <div class="right-panel" id="rightPanel">
+            <div class="panel-header">
+                <div class="panel-title">Business Intelligence</div>
+                <button class="collapse-btn" id="rightCollapseBtn">
+                    <i class="fas fa-chevron-right"></i>
+                </button>
+            </div>
+            
+            <div class="chat-container">
+                <div class="chat-header">
+                    <select class="context-selector" id="contextSelector">
+                        <option value="general">General Analysis</option>
+                        <option value="component">Component Focus</option>
+                        <option value="dependencies">Dependencies</option>
+                        <option value="modernization">Modernization</option>
+                    </select>
+                    
+                    <div class="suggestion-chips">
+                        <div class="chip" data-question="What is the business purpose?">Business Purpose</div>
+                        <div class="chip" data-question="Show dependency flow">Dependencies</div>
+                        <div class="chip" data-question="Find missing dependencies">Missing Deps</div>
+                        <div class="chip" data-question="Modernization recommendations">Modernize</div>
+                    </div>
+                </div>
+                
+                <div class="chat-messages" id="chatMessages">
+                    <div class="message message-assistant">
+                        <div class="message-content">
+                            Welcome! I'm here to help you analyze your COBOL, JCL, and related components. Upload some files to get started, then ask me about business logic, dependencies, or modernization opportunities.
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="chat-input-container">
+                    <input type="text" class="chat-input" id="chatInput" 
+                           placeholder="Ask about your code components...">
+                    <button class="send-btn" id="sendBtn">
+                        <i class="fas fa-paper-plane"></i>
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Application State
+        const AppState = {
+            components: [],
+            analysisResults: {},
+            chatHistory: [],
+            selectedComponent: null,
+            settings: {
+                llmEndpoint: 'http://localhost:8000/v1/completions',
+                maxTokens: 4096
+            }
+        };
+
+        // DOM Elements
+        const elements = {
+            leftPanel: document.getElementById('leftPanel'),
+            rightPanel: document.getElementById('rightPanel'),
+            leftCollapseBtn: document.getElementById('leftCollapseBtn'),
+            rightCollapseBtn: document.getElementById('rightCollapseBtn'),
+            uploadArea: document.getElementById('uploadArea'),
+            fileInput: document.getElementById('fileInput'),
+            componentsList: document.getElementById('components-list'),
+            chatMessages: document.getElementById('chatMessages'),
+            chatInput: document.getElementById('chatInput'),
+            sendBtn: document.getElementById('sendBtn'),
+            tabBtns: document.querySelectorAll('.tab-btn'),
+            tabPanes: document.querySelectorAll('.tab-pane')
+        };
+
+        // Initialize Application
+        document.addEventListener('DOMContentLoaded', function() {
+            initializeEventListeners();
+            loadSettings();
+            updateMetrics();
+        });
+
+        function initializeEventListeners() {
+            // Panel collapse buttons
+            elements.leftCollapseBtn.addEventListener('click', () => togglePanel('left'));
+            elements.rightCollapseBtn.addEventListener('click', () => togglePanel('right'));
+
+            // File upload
+            elements.uploadArea.addEventListener('click', () => elements.fileInput.click());
+            elements.uploadArea.addEventListener('dragover', handleDragOver);
+            elements.uploadArea.addEventListener('drop', handleFileDrop);
+            elements.fileInput.addEventListener('change', handleFileSelect);
+
+            // Tab navigation
+            elements.tabBtns.forEach(btn => {
+                btn.addEventListener('click', () => switchTab(btn.dataset.tab));
+            });
+
+            // Chat functionality
+            elements.sendBtn.addEventListener('click', sendMessage);
+            elements.chatInput.addEventListener('keypress', (e) => {
+                if (e.key === 'Enter') sendMessage();
+            });
+
+            // Suggestion chips
+            document.querySelectorAll('.chip').forEach(chip => {
+                chip.addEventListener('click', () => {
+                    elements.chatInput.value = chip.dataset.question;
+                    sendMessage();
+                });
+            });
+
+            // LLM connection test
+            document.getElementById('test-connection').addEventListener('click', testLLMConnection);
+
+            // Database operations
+            document.getElementById('save-data').addEventListener('click', saveData);
+            document.getElementById('load-data').addEventListener('click', loadData);
+            document.getElementById('clear-data').addEventListener('click', clearData);
+
+            // Export functions
+            document.getElementById('export-json').addEventListener('click', () => exportData('json'));
+            document.getElementById('export-md').addEventListener('click', () => exportData('markdown'));
+        }
+
+        function togglePanel(side) {
+            const panel = side === 'left' ? elements.leftPanel : elements.rightPanel;
+            const btn = side === 'left' ? elements.leftCollapseBtn : elements.rightCollapseBtn;
+            const icon = btn.querySelector('i');
+            
+            panel.classList.toggle('collapsed');
+            
+            if (panel.classList.contains('collapsed')) {
+                icon.className = side === 'left' ? 'fas fa-chevron-right' : 'fas fa-chevron-left';
+            } else {
+                icon.className = side === 'left' ? 'fas fa-chevron-left' : 'fas fa-chevron-right';
+            }
+        }
+
+        function handleDragOver(e) {
+            e.preventDefault();
+            elements.uploadArea.classList.add('dragover');
+        }
+
+        function handleFileDrop(e) {
+            e.preventDefault();
+            elements.uploadArea.classList.remove('dragover');
+            const files = Array.from(e.dataTransfer.files);
+            processFiles(files);
+        }
+
+        function handleFileSelect(e) {
+            const files = Array.from(e.target.files);
+            processFiles(files);
+        }
+
+        async function processFiles(files) {
+            const validExtensions = ['.cbl', '.cpy', '.jcl', '.xml', '.proc', '.db2'];
+            const validFiles = files.filter(file => {
+                const ext = file.name.toLowerCase().substr(file.name.lastIndexOf('.'));
+                return validExtensions.includes(ext);
+            });
+
+            if (validFiles.length === 0) {
+                showNotification('No valid files selected. Please upload .cbl, .cpy, .jcl, .xml, .proc, or .db2 files.', 'warning');
+                return;
+            }
+
+            showUploadProgress(true);
+            
+            try {
+                for (let i = 0; i < validFiles.length; i++) {
+                    const file = validFiles[i];
+                    updateProgress((i / validFiles.length) * 100);
+                    
+                    await uploadFile(file);
+                    await new Promise(resolve => setTimeout(resolve, 100)); // Small delay for UX
+                }
+                
+                updateProgress(100);
+                showNotification(`Successfully processed ${validFiles.length} files`, 'success');
+                
+                // Trigger component discovery
+                await discoverComponents();
+                
+            } catch (error) {
+                console.error('File processing error:', error);
+                showNotification('Error processing files: ' + error.message, 'error');
+            } finally {
+                showUploadProgress(false);
+            }
+        }
+
+        async function uploadFile(file) {
+            const formData = new FormData();
+            formData.append('file', file);
+            
+            const response = await fetch('/api/files/upload', {
+                method: 'POST',
+                body: formData
+            });
+            
+            if (!response.ok) {
+                throw new Error(`Upload failed: ${response.statusText}`);
+            }
+            
+            return await response.json();
+        }
+
+        async function discoverComponents() {
+            try {
+                const response = await fetch('/api/components/discover', {
+                    method: 'POST'
+                });
+                
+                if (!response.ok) {
+                    throw new Error('Component discovery failed');
+                }
+                
+                const result = await response.json();
+                AppState.components = result.components;
+                
+                updateComponentsList();
+                updateMetrics();
+                updateDashboard();
+                
+            } catch (error) {
+                console.error('Component discovery error:', error);
+                showNotification('Error discovering components: ' + error.message, 'error');
+            }
+        }
+
+        function updateComponentsList() {
+            const container = elements.componentsList;
+            container.innerHTML = '';
+            
+            AppState.components.forEach(component => {
+                const card = createComponentCard(component);
+                container.appendChild(card);
+            });
+        }
+
+        function createComponentCard(component) {
+            const card = document.createElement('div');
+            card.className = 'component-card';
+            card.addEventListener('click', () => selectComponent(component));
+            
+            const iconMap = {
+                'program': '💼',
+                'copybook': '📚',
+                'procedure': '⚙️',
+                'jcl': '📄',
+                'xml': '📋'
+            };
+            
+            const statusMap = {
+                'analyzed': 'status-analyzed',
+                'pending': 'status-pending',
+                'error': 'status-error'
+            };
+            
+            card.innerHTML = `
+                <div class="component-header">
+                    <div class="component-icon">${iconMap[component.type] || '📄'}</div>
+                    <div class="component-name">${component.name}</div>
+                </div>
+                <div class="component-purpose">${component.purpose || 'Purpose to be analyzed...'}</div>
+                <div class="component-status">
+                    <span class="status-badge ${statusMap[component.status] || 'status-pending'}">
+                        ${component.status || 'pending'}
+                    </span>
+                    <small>${component.fieldCount || 0} fields</small>
+                </div>
+            `;
+            
+            return card;
+        }
+
+        function selectComponent(component) {
+            AppState.selectedComponent = component;
+            
+            // Update all component cards visual state
+            document.querySelectorAll('.component-card').forEach(card => {
+                card.style.borderColor = '#e2e8f0';
+            });
+            
+            // Highlight selected card
+            event.currentTarget.style.borderColor = '#2563eb';
+            
+            // Update chat context
+            document.getElementById('contextSelector').value = 'component';
+            
+            // Update tabs with component data
+            updateComponentTabs(component);
+            
+            showNotification(`Selected component: ${component.name}`, 'info');
+        }
+
+        function updateComponentTabs(component) {
+            // Update components library tab
+            updateComponentsLibrary();
+            
+            // Update dependencies tab
+            updateDependenciesFlow(component);
+            
+            // Update field matrix tab
+            updateFieldMatrix(component);
+        }
+
+        function updateComponentsLibrary() {
+            const container = document.getElementById('components-tree');
+            container.innerHTML = '';
+            
+            const groupedComponents = AppState.components.reduce((groups, comp) => {
+                const type = comp.type || 'unknown';
+                if (!groups[type]) groups[type] = [];
+                groups[type].push(comp);
+                return groups;
+            }, {});
+            
+            Object.entries(groupedComponents).forEach(([type, components]) => {
+                const typeSection = document.createElement('div');
+                typeSection.innerHTML = `
+                    <div style="background: #f8fafc; padding: 12px; border-radius: 8px; margin-bottom: 12px; border-left: 4px solid #2563eb;">
+                        <h4 style="font-size: 13px; font-weight: 600; margin-bottom: 8px; color: #374151;">
+                            ${type.toUpperCase()} (${components.length})
+                        </h4>
+                        <div class="component-items">
+                            ${components.map(comp => `
+                                <div class="component-item" style="padding: 8px; background: white; border-radius: 6px; margin-bottom: 6px; cursor: pointer; border: 1px solid #e2e8f0;" 
+                                     onclick="selectComponent(${JSON.stringify(comp).replace(/"/g, '&quot;')})">
+                                    <div style="font-size: 12px; font-weight: 500; color: #374151;">${comp.name}</div>
+                                    <div style="font-size: 11px; color: #6b7280;">${comp.purpose || 'No description'}</div>
+                                </div>
+                            `).join('')}
+                        </div>
+                    </div>
+                `;
+                container.appendChild(typeSection);
+            });
+        }
+
+        function updateDependenciesFlow(component) {
+            const container = document.getElementById('dependency-flow');
+            container.innerHTML = `
+                <div style="text-align: center; padding: 40px; color: #6b7280;">
+                    <i class="fas fa-project-diagram" style="font-size: 48px; margin-bottom: 16px; opacity: 0.5;"></i>
+                    <h3>Dependency Flow Visualization</h3>
+                    <p>Interactive dependency diagram will be rendered here</p>
+                    ${component ? `<p>Analyzing dependencies for: <strong>${component.name}</strong></p>` : ''}
+                </div>
+            `;
+        }
+
+        function updateFieldMatrix(component) {
+            const container = document.getElementById('field-matrix');
+            
+            if (!component) {
+                container.innerHTML = `
+                    <div style="text-align: center; padding: 40px; color: #6b7280;">
+                        <i class="fas fa-table" style="font-size: 48px; margin-bottom: 16px; opacity: 0.5;"></i>
+                        <h3>Field Analysis Matrix</h3>
+                        <p>Select a component to view field details</p>
+                    </div>
+                `;
+                return;
+            }
+            
+            container.innerHTML = `
+                <div style="background: white; border: 1px solid #e2e8f0; border-radius: 8px; overflow: hidden;">
+                    <div style="background: #f8fafc; padding: 16px; border-bottom: 1px solid #e2e8f0;">
+                        <h3 style="font-size: 14px; font-weight: 600; margin: 0; color: #374151;">
+                            Field Analysis: ${component.name}
+                        </h3>
+                    </div>
+                    <div style="overflow-x: auto;">
+                        <table style="width: 100%; border-collapse: collapse;">
+                            <thead>
+                                <tr style="background: #f8fafc;">
+                                    <th style="padding: 12px; text-align: left; font-size: 12px; font-weight: 600; color: #374151; border-bottom: 1px solid #e2e8f0;">Field Name</th>
+                                    <th style="padding: 12px; text-align: left; font-size: 12px; font-weight: 600; color: #374151; border-bottom: 1px solid #e2e8f0;">Level</th>
+                                    <th style="padding: 12px; text-align: left; font-size: 12px; font-weight: 600; color: #374151; border-bottom: 1px solid #e2e8f0;">PIC Clause</th>
+                                    <th style="padding: 12px; text-align: left; font-size: 12px; font-weight: 600; color: #374151; border-bottom: 1px solid #e2e8f0;">Usage</th>
+                                    <th style="padding: 12px; text-align: left; font-size: 12px; font-weight: 600; color: #374151; border-bottom: 1px solid #e2e8f0;">Business Purpose</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr>
+                                    <td colspan="5" style="padding: 20px; text-align: center; color: #6b7280; font-size: 12px;">
+                                        Field analysis will be displayed here after parsing
+                                    </td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            `;
+        }
+
+        async function sendMessage() {
+            const message = elements.chatInput.value.trim();
+            if (!message) return;
+            
+            // Add user message to chat
+            addChatMessage(message, 'user');
+            elements.chatInput.value = '';
+            
+            try {
+                // Show typing indicator
+                showTypingIndicator();
+                
+                const context = document.getElementById('contextSelector').value;
+                const response = await fetch('/api/chat/message', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify({
+                        message: message,
+                        context: context,
+                        selectedComponent: AppState.selectedComponent,
+                        chatHistory: AppState.chatHistory.slice(-10) // Last 10 messages for context
+                    })
+                });
+                
+                if (!response.ok) {
+                    throw new Error('Chat request failed');
+                }
+                
+                const result = await response.json();
+                
+                // Remove typing indicator and add response
+                removeTypingIndicator();
+                addChatMessage(result.response, 'assistant');
+                
+            } catch (error) {
+                removeTypingIndicator();
+                addChatMessage('Sorry, I encountered an error. Please check the LLM connection.', 'assistant');
+                console.error('Chat error:', error);
+            }
+        }
+
+        function addChatMessage(message, sender) {
+            const messageDiv = document.createElement('div');
+            messageDiv.className = `message message-${sender}`;
+            
+            messageDiv.innerHTML = `
+                <div class="message-content">${message}</div>
+            `;
+            
+            elements.chatMessages.appendChild(messageDiv);
+            elements.chatMessages.scrollTop = elements.chatMessages.scrollHeight;
+            
+            // Store in chat history
+            AppState.chatHistory.push({ message, sender, timestamp: new Date() });
+        }
+
+        function showTypingIndicator() {
+            const indicator = document.createElement('div');
+            indicator.className = 'message message-assistant typing-indicator';
+            indicator.innerHTML = `
+                <div class="message-content">
+                    <div class="loading"></div> Analyzing...
+                </div>
+            `;
+            elements.chatMessages.appendChild(indicator);
+            elements.chatMessages.scrollTop = elements.chatMessages.scrollHeight;
+        }
+
+        function removeTypingIndicator() {
+            const indicator = elements.chatMessages.querySelector('.typing-indicator');
+            if (indicator) {
+                indicator.remove();
+            }
+        }
+
+        function switchTab(tabId) {
+            // Update tab buttons
+            elements.tabBtns.forEach(btn => {
+                btn.classList.toggle('active', btn.dataset.tab === tabId);
+            });
+            
+            // Update tab panes
+            elements.tabPanes.forEach(pane => {
+                pane.classList.toggle('active', pane.id === tabId);
+            });
+        }
+
+        function updateMetrics() {
+            const metrics = {
+                components: AppState.components.length,
+                programs: AppState.components.filter(c => c.type === 'program').length,
+                copybooks: AppState.components.filter(c => c.type === 'copybook').length,
+                fields: AppState.components.reduce((sum, c) => sum + (c.fieldCount || 0), 0),
+                lines: AppState.components.reduce((sum, c) => sum + (c.lineCount || 0), 0),
+                fileSize: AppState.components.reduce((sum, c) => sum + (c.fileSize || 0), 0)
+            };
+            
+            document.getElementById('components-count').textContent = `${metrics.components} Components`;
+            document.getElementById('programs-count').textContent = `${metrics.programs} Programs`;
+            document.getElementById('copybooks-count').textContent = `${metrics.copybooks} Copybooks`;
+            document.getElementById('fields-count').textContent = `${metrics.fields} Fields`;
+            document.getElementById('lines-count').textContent = `${metrics.lines} Lines`;
+            document.getElementById('file-size').textContent = `${(metrics.fileSize / 1024 / 1024).toFixed(1)} MB`;
+            
+            // Update dashboard cards
+            document.getElementById('total-components').textContent = metrics.components;
+            document.getElementById('analyzed-components').textContent = AppState.components.filter(c => c.status === 'analyzed').length;
+            document.getElementById('total-dependencies').textContent = AppState.components.reduce((sum, c) => sum + (c.dependencies || []).length, 0);
+            document.getElementById('total-issues').textContent = AppState.components.filter(c => c.status === 'error').length;
+        }
+
+        function updateDashboard() {
+            const summaryContent = document.getElementById('summary-content');
+            
+            if (AppState.components.length === 0) {
+                summaryContent.innerHTML = 'Upload files to begin analysis...';
+                return;
+            }
+            
+            const analyzed = AppState.components.filter(c => c.status === 'analyzed').length;
+            const pending = AppState.components.filter(c => c.status === 'pending').length;
+            const errors = AppState.components.filter(c => c.status === 'error').length;
+            
+            summaryContent.innerHTML = `
+                <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 16px;">
+                    <div>
+                        <div style="font-weight: 600; margin-bottom: 8px;">Analysis Status</div>
+                        <div style="font-size: 12px;">
+                            ✅ ${analyzed} Analyzed<br>
+                            ⏳ ${pending} Pending<br>
+                            ❌ ${errors} Errors
+                        </div>
+                    </div>
+                    <div>
+                        <div style="font-weight: 600; margin-bottom: 8px;">File Types</div>
+                        <div style="font-size: 12px;">
+                            ${Object.entries(AppState.components.reduce((types, c) => {
+                                types[c.type] = (types[c.type] || 0) + 1;
+                                return types;
+                            }, {})).map(([type, count]) => `${type}: ${count}`).join('<br>')}
+                        </div>
+                    </div>
+                </div>
+            `;
+        }
+
+        async function testLLMConnection() {
+            const btn = document.getElementById('test-connection');
+            const status = document.getElementById('connection-status');
+            const endpoint = document.getElementById('llm-endpoint').value;
+            
+            btn.disabled = true;
+            btn.innerHTML = '<div class="loading"></div> Testing...';
+            
+            try {
+                const response = await fetch('/api/llm/test', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify({ endpoint })
+                });
+                
+                if (response.ok) {
+                    status.innerHTML = '<span style="color: #10b981;">✅ Connection successful</span>';
+                } else {
+                    status.innerHTML = '<span style="color: #ef4444;">❌ Connection failed</span>';
+                }
+            } catch (error) {
+                status.innerHTML = '<span style="color: #ef4444;">❌ Connection error</span>';
+            } finally {
+                btn.disabled = false;
+                btn.innerHTML = '<i class="fas fa-plug"></i> Test Connection';
+            }
+        }
+
+        function showUploadProgress(show) {
+            const progress = document.getElementById('uploadProgress');
+            progress.style.display = show ? 'block' : 'none';
+        }
+
+        function updateProgress(percent) {
+            const fill = document.getElementById('progressFill');
+            fill.style.width = `${percent}%`;
+        }
+
+        function showNotification(message, type = 'info') {
+            // Simple notification system - you can enhance this
+            console.log(`${type.toUpperCase()}: ${message}`);
+            
+            // You could implement a toast notification system here
+            const colors = {
+                info: '#2563eb',
+                success: '#10b981',
+                warning: '#f59e0b',
+                error: '#ef4444'
+            };
+            
+            // Temporary status display in connection status area (for demo)
+            const status = document.getElementById('connection-status');
+            if (status) {
+                status.innerHTML = `<span style="color: ${colors[type]};">${message}</span>`;
+                setTimeout(() => {
+                    status.innerHTML = '';
+                }, 3000);
+            }
+        }
+
+        function loadSettings() {
+            const saved = localStorage.getItem('codeAnalyzerSettings');
+            if (saved) {
+                AppState.settings = { ...AppState.settings, ...JSON.parse(saved) };
+                document.getElementById('llm-endpoint').value = AppState.settings.llmEndpoint;
+                document.getElementById('max-tokens').value = AppState.settings.maxTokens;
+            }
+        }
+
+        function saveSettings() {
+            AppState.settings.llmEndpoint = document.getElementById('llm-endpoint').value;
+            AppState.settings.maxTokens = parseInt(document.getElementById('max-tokens').value);
+            localStorage.setItem('codeAnalyzerSettings', JSON.stringify(AppState.settings));
+        }
+
+        async function saveData() {
+            saveSettings();
+            
+            try {
+                const response = await fetch('/api/database/save', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify({
+                        components: AppState.components,
+                        analysisResults: AppState.analysisResults,
+                        chatHistory: AppState.chatHistory,
+                        settings: AppState.settings
+                    })
+                });
+                
+                if (response.ok) {
+                    showNotification('Data saved successfully', 'success');
+                } else {
+                    throw new Error('Save failed');
+                }
+            } catch (error) {
+                showNotification('Error saving data', 'error');
+            }
+        }
+
+        async function loadData() {
+            try {
+                const response = await fetch('/api/database/load');
+                
+                if (response.ok) {
+                    const data = await response.json();
+                    AppState.components = data.components || [];
+                    AppState.analysisResults = data.analysisResults || {};
+                    AppState.chatHistory = data.chatHistory || [];
+                    AppState.settings = { ...AppState.settings, ...data.settings };
+                    
+                    updateComponentsList();
+                    updateMetrics();
+                    updateDashboard();
+                    loadSettings();
+                    
+                    showNotification('Data loaded successfully', 'success');
+                } else {
+                    throw new Error('Load failed');
+                }
+            } catch (error) {
+                showNotification('Error loading data', 'error');
+            }
+        }
+
+        function clearData() {
+            if (confirm('Are you sure you want to clear all data? This cannot be undone.')) {
+                AppState.components = [];
+                AppState.analysisResults = {};
+                AppState.chatHistory = [];
+                AppState.selectedComponent = null;
+                
+                updateComponentsList();
+                updateMetrics();
+                updateDashboard();
+                
+                elements.chatMessages.innerHTML = `
+                    <div class="message message-assistant">
+                        <div class="message-content">
+                            Data cleared. Upload new files to begin analysis.
+                        </div>
+                    </div>
+                `;
+                
+                showNotification('All data cleared', 'success');
+            }
+        }
+
+        async function exportData(format) {
+            try {
+                const response = await fetch(`/api/export/${format}`, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify({
+                        components: AppState.components,
+                        analysisResults: AppState.analysisResults
+                    })
+                });
+                
+                if (response.ok) {
+                    const blob = await response.blob();
+                    const url = window.URL.createObjectURL(blob);
+                    const a = document.createElement('a');
+                    a.href = url;
+                    a.download = `code_analysis.${format}`;
+                    document.body.appendChild(a);
+                    a.click();
+                    document.body.removeChild(a);
+                    window.URL.revokeObjectURL(url);
+                    
+                    showNotification(`Exported as ${format.toUpperCase()}`, 'success');
+                } else {
+                    throw new Error('Export failed');
+                }
+            } catch (error) {
+                showNotification('Error exporting data', 'error');
+            }
+        }
+
+        // Auto-save every 30 seconds
+        setInterval(() => {
+            if (AppState.components.length > 0) {
+                saveData();
+                document.getElementById('auto-save-status').textContent = 
+                    `Auto-saved at ${new Date().toLocaleTimeString()}`;
+            }
+        }, 30000);
+    </script>
+</body>
+</html>
